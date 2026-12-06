@@ -3,6 +3,7 @@ package com.idem.ipl;
 import com.sun.net.httpserver.HttpServer;
 
 import java.io.IOException;
+import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 
@@ -143,7 +144,7 @@ public class Application {
 
             exchange.sendResponseHeaders(200, response.length);
 
-            try (var output = exchange.getResponseBody()) {
+            try (OutputStream output = exchange.getResponseBody()) {
                 output.write(response);
             }
         });
@@ -156,7 +157,7 @@ public class Application {
 
             exchange.sendResponseHeaders(200, response.length);
 
-            try (var output = exchange.getResponseBody()) {
+            try (OutputStream output = exchange.getResponseBody()) {
                 output.write(response);
             }
         });
