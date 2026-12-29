@@ -40,9 +40,10 @@
                         <image>eclipse-temurin:21-jre</image>
                     </from>
                     <to>
-                        <image>ghcr.io/tonysokolove/idem-ipl:${project.version}</image>
+                        <image>ghcr.io/we-are-idem/idem-ipl:${project.version}</image>
                     </to>
                     <container>
+                        <labels><org.opencontainers.image.source>https://github.com/WE-ARE-IDEM/idem-ipl</org.opencontainers.image.source></labels>
                         <mainClass>com.idem.ipl.Application</mainClass>
                         <ports>
                             <port>8080</port>
