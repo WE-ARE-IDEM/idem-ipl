@@ -1,0 +1,31 @@
+name: IDEM PR
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+cache-mode: none
+concurrency:
+  group: idem-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    name: IDEM isolated tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - shell: bash
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          mvn -B -ntp clean verify
+          "$JAVA_HOME/bin/java" -cp target/classes com.idem.ipl.Application &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          health=$(curl -fsS --max-time 2 --retry 8 --retry-connrefused --retry-delay 1 -w '%{response_code}' http://127.0.0.1:8080/health)
+          [[ "$health" == OK200 ]]
+          curl -fsS --max-time 2 http://127.0.0.1:8080/ | grep -F '<h1>Hello from IDEM</h1>' >/dev/null
